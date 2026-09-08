@@ -19,12 +19,13 @@ commands:
   status      show installed / missing per skill and agent
 
 options:
-  --agent <claude|cursor|all>   which agents to target (default: all)
+  --agent <codex|claude|cursor|all>  which agents to target (default: all)
   --force                       install: replace skill directories that already exist
   --dry-run                     print what would happen without changing anything
   -h, --help                    show this help
 
 targets:
+  codex    ${PSTACK_CODEX_SKILLS_DIR:-$HOME/.agents/skills}
   claude   ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills
   cursor   $HOME/.cursor/skills
 EOF
@@ -38,6 +39,7 @@ repo_root() {
 
 target_dir() {
   case "$1" in
+    codex) printf '%s\n' "${PSTACK_CODEX_SKILLS_DIR:-$HOME/.agents/skills}" ;;
     claude) printf '%s/skills\n' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" ;;
     cursor) printf '%s/.cursor/skills\n' "$HOME" ;;
     *) echo "unknown agent: $1" >&2; exit 2 ;;
@@ -110,7 +112,12 @@ cmd_install() {
       if [ -e "$dst" ] || [ -L "$dst" ]; then
         run rm -rf "$dst"
       fi
-      run cp -R "$src" "$dst"
+      if [ "$DRY_RUN" = 1 ]; then
+        printf '  [dry-run] copy %s -> %s (excluding node_modules)\n' "$src" "$dst"
+      else
+        mkdir -p "$dst"
+        tar -C "$src" --exclude node_modules -cf - . | tar -C "$dst" -xf -
+      fi
       copied=$((copied + 1))
     done
   done
@@ -195,9 +202,9 @@ done
 [ -n "$COMMAND" ] || { usage >&2; exit 2; }
 
 case "$AGENT_ARG" in
-  all) AGENTS="claude cursor" ;;
-  claude|cursor) AGENTS="$AGENT_ARG" ;;
-  *) echo "unknown agent: $AGENT_ARG (expected claude, cursor, or all)" >&2; exit 2 ;;
+  all) AGENTS="codex claude cursor" ;;
+  codex|claude|cursor) AGENTS="$AGENT_ARG" ;;
+  *) echo "unknown agent: $AGENT_ARG (expected codex, claude, cursor, or all)" >&2; exit 2 ;;
 esac
 
 REPO=$(repo_root)

@@ -20,13 +20,15 @@ class InstallerTests(unittest.TestCase):
         (self.skill / "references/prompt.md").write_text("Read the source.\n")
         self.config = self.root / "agent config"
         self.target = self.config / "skills"
+        self.codex_target = self.root / "codex skills"
         (self.target / "unrelated").mkdir(parents=True)
         (self.target / "unrelated/keep").write_bytes(b"untouched\x00")
 
-    def run_installer(self, *args, expected=0):
+    def run_installer(self, *args, expected=0, agent="claude"):
         result = subprocess.run(
-            ["/bin/bash", str(self.repo / "bin/pstack-install"), *args, "--agent", "claude"],
-            env={**os.environ, "CLAUDE_CONFIG_DIR": str(self.config)},
+            ["/bin/bash", str(self.repo / "bin/pstack-install"), *args, "--agent", agent],
+            env={**os.environ, "CLAUDE_CONFIG_DIR": str(self.config),
+                 "PSTACK_CODEX_SKILLS_DIR": str(self.codex_target)},
             capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
@@ -80,6 +82,33 @@ class InstallerTests(unittest.TestCase):
         self.config = self.skill / "new-agent-config"
         self.assertIn("refusing target", self.run_installer("install", expected=2))
         self.assertFalse(self.config.exists())
+
+    def test_codex_replacement_is_scoped_to_its_target(self):
+        self.run_installer("install", "--dry-run", agent="codex")
+        self.assertFalse(self.codex_target.exists())
+        self.run_installer("install", agent="codex")
+        installed = self.codex_target / "how"
+        (installed / "old-file").write_text("stale")
+        self.run_installer("install", expected=1, agent="codex")
+        self.run_installer("install", "--force", agent="codex")
+        self.assertFalse((installed / "old-file").exists())
+        self.assertEqual((installed / "SKILL.md").read_bytes(), (self.skill / "SKILL.md").read_bytes())
+        self.assertIn("1 installed, 0 missing", self.run_installer("status", agent="codex"))
+        self.assertFalse((self.target / "how").exists())
+        self.assert_unrelated()
+        self.run_installer("uninstall", agent="codex")
+        self.assertFalse(installed.exists())
+
+    def test_dependencies_are_excluded_and_executable_modes_preserved(self):
+        deps = self.skill / "scripts/node_modules/package"
+        deps.mkdir(parents=True)
+        (deps / "index.js").write_text("development dependency")
+        script = self.skill / "scripts/helper"
+        script.write_text("#!/usr/bin/env node\n")
+        script.chmod(0o755)
+        self.run_installer("install")
+        self.assertFalse((self.target / "how/scripts/node_modules").exists())
+        self.assertTrue(os.access(self.target / "how/scripts/helper", os.X_OK))
 
 
 if __name__ == "__main__":

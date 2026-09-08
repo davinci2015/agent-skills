@@ -1,16 +1,17 @@
 # Set up pstack
 
-In this page you install the skills, optionally name the models pstack uses, and run your first task. Setup is one command.
+In this page you install the skills, optionally name the models pstack uses, and run your first task.
 
 ## Install the skills
 
 Clone this repository and run the installer from its root:
 
 ```bash
-bin/pstack-install install
+bin/pstack-install install --agent codex
+bin/pstack-install install --agent claude
 ```
 
-It copies every skill under `skills/` into your agent's skill directory (`~/.claude/skills` and `~/.cursor/skills` by default, or one of them with `--agent claude` or `--agent cursor`). It refuses to overwrite a skill that already exists unless you pass `--force`, and it only touches skill names present in this checkout; `--force` also replaces a same-named custom skill. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any command. Re-run the installer with `--force` after pulling a new version. It only knows the skill names in the current checkout; a removed skill from an older installation must be removed separately. Codex installation is not included yet.
+It copies every skill under `skills/` into the selected agent's directory. Codex uses `~/.agents/skills` (override with `PSTACK_CODEX_SKILLS_DIR`), Claude uses `${CLAUDE_CONFIG_DIR:-~/.claude}/skills`, and Cursor uses `~/.cursor/skills`. Choose one with `--agent codex`, `--agent claude`, or `--agent cursor`; omitting the option targets all three. It refuses to overwrite a skill that already exists unless you pass `--force`, which also replaces a same-named custom skill. `status` shows what is installed, `uninstall` removes the current pstack names, and `--dry-run` previews any command. Use the same agent selection for those commands. Re-run the installer with `--force` after pulling a new version. It only knows the skill names in the current checkout; a removed skill from an older installation must be removed separately. Unrelated skills are preserved. Copies exclude `node_modules`; the optional `watch-pr` helper needs its npm dependencies installed separately.
 
 ## Name your models, or don't
 
@@ -24,7 +25,7 @@ pstack verifies by driving the real surface. If your project has no way to do th
 
 ## Run your first task
 
-Start a new session so the installed skills load. Pick something real but small, and describe it the way you'd describe it to a colleague:
+Codex detects installed skills automatically; if they do not appear on the next turn, restart Codex. Start a new Claude Code session to load its copies. In Codex, invoke a skill with `$poteto-mode`; in Claude Code, use `/poteto-mode`. Pick something real but small, and describe it the way you'd describe it to a colleague:
 
 ```text
 /poteto-mode add a --json flag to this command. text output stays byte-identical. verify both.

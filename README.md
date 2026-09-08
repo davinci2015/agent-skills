@@ -6,13 +6,14 @@ Start with a goal and a way to check it. Poteto-mode selects the playbook and su
 
 ## install
 
-clone this repository, then copy the skills into your agent's skill directory:
+clone this repository, then install for Codex and Claude Code:
 
 ```bash
-bin/pstack-install install
+bin/pstack-install install --agent codex
+bin/pstack-install install --agent claude
 ```
 
-it installs into `~/.claude/skills` and `~/.cursor/skills`, refuses to overwrite a skill that is already there unless you pass `--force`, and only touches the skill names present in this checkout; `--force` also replaces a same-named custom skill. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any of it.
+Codex installs into `~/.agents/skills` (override with `PSTACK_CODEX_SKILLS_DIR`), Claude into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills`, and `--agent cursor` targets `~/.cursor/skills`. Omitting `--agent` targets all three. Existing skill directories are replaced only with `--force`, including any same-named custom skill. Only skill names present in this checkout are touched; obsolete names from an older installation need separate cleanup. `status` shows what is installed, `uninstall` removes the current pstack names, and `--dry-run` previews either operation or an installation. Unrelated skills are preserved. Copies exclude `node_modules`; install the optional watcher's npm dependencies separately as described below.
 
 ## get started
 
