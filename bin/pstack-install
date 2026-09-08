@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+# Install, remove, or inspect the pstack skills for local coding agents.
+#
+# The set of skills is exactly the directories under <repo>/skills that
+# contain a SKILL.md. Only paths named <target>/<skill-name> are ever
+# touched, so unrelated skills living beside them are never read or removed.
+#
+# Compatible with bash 3.2 (macOS default).
+
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+usage: pstack-install <command> [options]
+
+commands:
+  install     copy every skill into the selected agents' skill directories
+  uninstall   remove every pstack skill from the selected agents
+  status      show installed / missing per skill and agent
+
+options:
+  --agent <claude|cursor|all>   which agents to target (default: all)
+  --force                       install: replace skill directories that already exist
+  --dry-run                     print what would happen without changing anything
+  -h, --help                    show this help
+
+targets:
+  claude   ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills
+  cursor   $HOME/.cursor/skills
+EOF
+}
+
+repo_root() {
+  local here
+  here=$(cd "$(dirname "$0")/.." && pwd -P)
+  printf '%s\n' "$here"
+}
+
+target_dir() {
+  case "$1" in
+    claude) printf '%s/skills\n' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" ;;
+    cursor) printf '%s/.cursor/skills\n' "$HOME" ;;
+    *) echo "unknown agent: $1" >&2; exit 2 ;;
+  esac
+}
+
+# Every skill name, one per line, sorted. Names come only from the repo.
+list_skills() {
+  local d
+  for d in "$SKILLS_SRC"/*/; do
+    [ -f "$d/SKILL.md" ] || continue
+    basename "$d"
+  done | sort
+}
+
+# Refuse to build a destructive path from anything odd.
+check_name() {
+  case "$1" in
+    ""|.|..|*/*|.*) echo "refusing suspicious skill name: '$1'" >&2; exit 2 ;;
+  esac
+}
+
+run() {
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '  [dry-run] %s\n' "$*"
+  else
+    "$@"
+  fi
+}
+
+cmd_install() {
+  local agent target name src dst conflicts=0 copied=0 agent_conflicts
+  for agent in $AGENTS; do
+    target=$(target_dir "$agent")
+    echo "== $agent -> $target"
+    # First pass: find conflicts so this agent is changed either fully or not at all.
+    if [ "$FORCE" != 1 ]; then
+      agent_conflicts=0
+      for name in $SKILLS; do
+        dst="$target/$name"
+        if [ -e "$dst" ] || [ -L "$dst" ]; then
+          echo "  conflict: $dst already exists"
+          agent_conflicts=$((agent_conflicts + 1))
+        fi
+      done
+      if [ "$agent_conflicts" -gt 0 ]; then
+        echo "  skipped: nothing installed for $agent"
+        conflicts=$((conflicts + agent_conflicts))
+        continue
+      fi
+    fi
+    run mkdir -p "$target"
+    for name in $SKILLS; do
+      src="$SKILLS_SRC/$name"
+      dst="$target/$name"
+      if [ -e "$dst" ] || [ -L "$dst" ]; then
+        run rm -rf "$dst"
+      fi
+      run cp -R "$src" "$dst"
+      copied=$((copied + 1))
+    done
+  done
+  echo
+  echo "copied $copied skill directories"
+  if [ "$conflicts" -gt 0 ]; then
+    echo "$conflicts existing skill directories were left untouched; rerun with --force to replace them" >&2
+    exit 1
+  fi
+}
+
+cmd_uninstall() {
+  local agent target name dst removed=0
+  for agent in $AGENTS; do
+    target=$(target_dir "$agent")
+    echo "== $agent -> $target"
+    for name in $SKILLS; do
+      dst="$target/$name"
+      if [ -e "$dst" ] || [ -L "$dst" ]; then
+        run rm -rf "$dst"
+        removed=$((removed + 1))
+      fi
+    done
+  done
+  echo
+  echo "removed $removed skill directories"
+}
+
+cmd_status() {
+  local agent target name dst present missing
+  for agent in $AGENTS; do
+    target=$(target_dir "$agent")
+    present=0; missing=0
+    echo "== $agent -> $target"
+    for name in $SKILLS; do
+      dst="$target/$name"
+      if [ -d "$dst" ]; then
+        printf '  installed  %s\n' "$name"
+        present=$((present + 1))
+      else
+        printf '  missing    %s\n' "$name"
+        missing=$((missing + 1))
+      fi
+    done
+    echo "  ($present installed, $missing missing)"
+  done
+}
+
+# ---- argument parsing -------------------------------------------------------
+
+COMMAND=""
+AGENT_ARG="all"
+FORCE=0
+DRY_RUN=0
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    install|uninstall|status)
+      [ -n "$COMMAND" ] && { echo "only one command allowed" >&2; usage >&2; exit 2; }
+      COMMAND="$1" ;;
+    --agent)
+      [ $# -ge 2 ] || { echo "--agent needs a value" >&2; exit 2; }
+      AGENT_ARG="$2"; shift ;;
+    --agent=*) AGENT_ARG="${1#--agent=}" ;;
+    --force) FORCE=1 ;;
+    --dry-run) DRY_RUN=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
+  esac
+  shift
+done
+
+[ -n "$COMMAND" ] || { usage >&2; exit 2; }
+
+case "$AGENT_ARG" in
+  all) AGENTS="claude cursor" ;;
+  claude|cursor) AGENTS="$AGENT_ARG" ;;
+  *) echo "unknown agent: $AGENT_ARG (expected claude, cursor, or all)" >&2; exit 2 ;;
+esac
+
+REPO=$(repo_root)
+SKILLS_SRC="$REPO/skills"
+[ -d "$SKILLS_SRC" ] || { echo "no skills directory at $SKILLS_SRC" >&2; exit 2; }
+
+SKILLS=$(list_skills)
+[ -n "$SKILLS" ] || { echo "no skills found under $SKILLS_SRC" >&2; exit 2; }
+for name in $SKILLS; do check_name "$name"; done
+
+case "$COMMAND" in
+  install) cmd_install ;;
+  uninstall) cmd_uninstall ;;
+  status) cmd_status ;;
+esac
