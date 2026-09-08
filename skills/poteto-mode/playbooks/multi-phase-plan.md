@@ -3,9 +3,9 @@
 **You own the plan, not the code. The plan is a checklist an owner runs box by box and the operator audits from the evidence.** The plan is the deliverable. Do not implement.
 
 1. When the change is one or two files with an obvious approach, skip the plan. Say so and stop.
-2. Settle open questions by prototype before you write. Run `playbooks/prototype.md` for each. Keep the change id and the screenshots for Appendix A. Ask the operator only about a product or preference call that no run can settle. Give options (the **never-block-on-the-human** principle skill).
+2. Settle open questions by prototype before you write. Run `prototype.md` for each. Keep the change id and the screenshots for Appendix A. Ask the operator only about a product or preference call that no run can settle. Give options (the **never-block-on-the-human** principle skill).
 3. Explore in subagents opened with the Subagents instruction and an explicit model role per the Subagents section (the **guard-the-context-window** principle skill). Each returns file pointers, conventions, test commands, and entry points. No inlined dumps.
-4. Copy the skeleton below into the plan file and fill every placeholder. Unless the operator names a path, write the file in a task directory outside the repository. Keep every heading and every sub-block in the order shown. One section per PR. One PR is one change with its own evidence (the **sequence-verifiable-units** principle skill). Name the execution playbook in **How to read this**. Pick between `playbooks/autopilot-full.md` and `playbooks/autopilot-stack.md` per the rule at the end of `playbooks/autopilot-stack.md`.
+4. Copy the skeleton below into the plan file and fill every placeholder. Resolve the skeleton's skill paths against the installed skills directory and write absolute paths into the finished plan so it works outside the repository. Unless the operator names a path, write the file in a task directory outside the repository. Keep every heading and every sub-block in the order shown. One section per PR. One PR is one change with its own evidence (the **sequence-verifiable-units** principle skill). Name the execution playbook in **How to read this**. Pick between `autopilot-full.md` and `autopilot-stack.md` per the rule at the end of `autopilot-stack.md`.
 5. Write under `/technical-writing` in full, then `/unslop`. The body is one Diátaxis mode, how-to. Appendices hold explanation and reference. Each heading states the task or the finding. No long dashes. No mid-sentence colons.
 6. Run `node <skill directory>/poteto-mode/scripts/check-plan.mjs <plan.md>` and fix every line it prints (the **encode-lessons-in-structure** principle skill).
 7. Hand back. Post the plan path and the script's output, then stop. Execution starts on the operator's explicit go, under the execution playbook the plan names.
@@ -58,14 +58,14 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 - [ ] Open the PR ready, never draft. `jj git push --bookmark <bookmark>` then `gh pr create --head <bookmark> --base <base-bookmark>`. A stack child targets its parent bookmark.
 - [ ] Run the repo's lint and typecheck before every PR-facing push. jj has no hooks, so nothing runs them for you.
 - [ ] Remove dead paths, unsupported guards, and narrating comments from each diff; run `/no-comments` before review.
-- [ ] Triage every automated review comment per `../references/bugbot-triage.md`.
+- [ ] Triage every automated review comment per `poteto-mode/references/bugbot-triage.md`.
 - [ ] Have the designated topology owner fetch and rebase onto the intended base before babysit and the merge-ready report, respecting the jj rewrite guard. Independent PRs target trunk; stack children target their parent. Check only the owned chain for conflicts.
 
 ### Verdict and merge, for every PR
 
 - [ ] At the merge-ready head commit, run the swarm per the **swarm** skill. One gates lane. The ten live lanes from the PR's **Verify, live** block. The perf lane from its **Verify, perf** block. One audit lane that reads the diff and the receipts and distrusts the PR body.
 - [ ] Clean only when every lane is `PASS`. Findings go back to the owner. A new head gets a fresh swarm and a fresh verdict.
-- [ ] <The merge or append rule from the execution playbook, with the diff re-check rule from `playbooks/shipping.md`.>
+- [ ] <The merge or append rule from the execution playbook, with the diff re-check rule from `poteto-mode/playbooks/shipping.md`.>
 
 ### Boot recipe, for every live lane
 

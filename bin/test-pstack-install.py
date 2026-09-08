@@ -76,6 +76,11 @@ class InstallerTests(unittest.TestCase):
         self.run_installer(expected=2)
         self.assertFalse((self.target / "how").exists())
 
+    def test_new_target_inside_source_is_rejected_before_creation(self):
+        self.config = self.skill / "new-agent-config"
+        self.assertIn("refusing target", self.run_installer("install", expected=2))
+        self.assertFalse(self.config.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

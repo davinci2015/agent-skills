@@ -2,7 +2,7 @@
 
 **You own what lands. Verify each PR independently, land only the verified run from the root, then keep your hands off the queue.**
 
-This is the half after `playbooks/babysit.md`.
+This is the half after `babysit.md`.
 
 1. **Verify every PR independently.** One subagent per PR, not batched, each a fresh helper that did not write the code, each exercising the real surface (the project's verification skill or harness) against parent versus head. Each returns `PASS`, `PASS+NOTES` or `FAIL` and posts that verdict on its own PR. Safe means a verdict from an agent that did not write the code. CI green is not a verdict, and an approving bot review is not a verdict.
 2. **Land only the contiguous verified run rooted at the bottom.** Walk up from the lowest unmerged PR and stop at the first one without a passing verdict, where both `PASS` and `PASS+NOTES` pass. A verified PR sitting above an unverified one is not landable. Report the ceiling as a PR number and say what breaks the chain.

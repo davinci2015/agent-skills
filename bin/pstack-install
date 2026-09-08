@@ -69,9 +69,13 @@ run() {
 }
 
 check_target() {
-  local resolved
-  [ -d "$1" ] || return 0
-  resolved=$(cd "$1" && pwd -P)
+  local resolved ancestor suffix=""
+  ancestor="$1"
+  while [ ! -d "$ancestor" ]; do
+    suffix="/$(basename "$ancestor")$suffix"
+    ancestor=$(dirname "$ancestor")
+  done
+  resolved="$(cd "$ancestor" && pwd -P)$suffix"
   case "$resolved/" in
     "$REPO/"*) echo "refusing target inside the source checkout: $1" >&2; exit 2 ;;
   esac
