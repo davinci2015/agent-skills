@@ -12,7 +12,7 @@ Does the code actually do what the intent says it should?
 - State management: race conditions, stale closures, dangling references
 - Does the happy path work? Does the sad path work?
 - Idempotency: what happens if this operation runs twice, or if a previous run crashed halfway? If the answer is "it depends on what state was left behind," there's a missing reconciliation step.
-- Concurrency: if multiple actors can touch the same mutable state (files, branches, shared data), is access serialized structurally (locks, sequential phases, exclusive ownership), or by conventions that won't hold?
+- Concurrency: if multiple actors can touch the same mutable state (files, bookmarks, shared data), is access serialized structurally (locks, sequential phases, exclusive ownership), or by conventions that won't hold?
 
 When you find a potential bug, trace the execution path. Don't just flag "this could be nil". Show the call chain that makes it nil.
 

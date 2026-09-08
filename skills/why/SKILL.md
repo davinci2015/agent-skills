@@ -26,32 +26,32 @@ Before spawning investigators, anchor the investigation in concrete code. You ne
 
 - The relevant file path(s) and line range(s)
 - The key symbols (function names, class names, constants)
-- An initial commit list. The last few commits touching the target.
-- PR numbers from merge commits (pattern `(#1234)` in the subject line)
+- An initial change list. The last few changes touching the target.
+- PR numbers from squash-merged changes on trunk (pattern `(#1234)` in the subject line)
 
 Build this inline.
 
 ```bash
-# Blame target lines for last-touch commits
-git blame -L <start>,<end> <file>
+# Which change last touched each target line
+jj file annotate -r @ <file> | sed -n '<start>,<end>p'
 
-# Full file history, with patches, through renames
-git log --follow -p -- <file>
+# Full file history, with patches
+jj log -r 'files("<file>")' -p
 
-# Last N commits touching the file, PR numbers visible
-git log --oneline -20 -- <file>
+# Last N changes touching the file, PR numbers visible in the subjects
+jj log -r 'files("<file>")' -n 20 --no-graph -T 'change_id.short() ++ " " ++ description.first_line() ++ "\n"'
 
-# Extract PR numbers from a commit message
-git log -1 --format=%B <commit>
+# Extract PR numbers from a description
+jj log -r <change> --no-graph -T description
 ```
 
-Pull PR bodies and discussion via `gh` for any substantive commits:
+Pull PR bodies and discussion via `gh` for any substantive changes:
 
 ```bash
 gh pr view <number> --json title,body,author,createdAt,mergedAt,labels,closingIssuesReferences,comments,reviews
 ```
 
-Capture this as seed context (file paths, symbols, commits, PR numbers, linked ticket IDs). Pass it to the investigators.
+Capture this as seed context (file paths, symbols, change ids, PR numbers, linked ticket IDs). Pass it to the investigators.
 
 ## Step 3. Spawn Parallel Investigators (default posture)
 
@@ -71,7 +71,7 @@ Map each available MCP to one evidence category:
 6. Error / exception tracking
 7. Product analytics warehouse
 
-Source control is always available through git and `gh`. For the other six, classify using the MCP name, server instructions, tool names, and resource descriptors. If an MCP could fit more than one category, choose the one matching its primary evidence. Record ambiguous cases in the coverage map.
+Source control is always available through `jj` and `gh`. For the other six, classify using the MCP name, server instructions, tool names, and resource descriptors. If an MCP could fit more than one category, choose the one matching its primary evidence. Record ambiguous cases in the coverage map.
 
 Aim for a complete **coverage map**, not a minimal one. Document the null, don't skip the search.
 
@@ -86,7 +86,7 @@ Each investigator gets:
 1. The base prompt from `references/investigator-prompt.md`
 2. The category playbook `references/sources/<source>.md` for the selected MCP, adapted from the examples in `references/source-playbook.md`
 3. The cross-cutting `references/sources/incident-postmortem.md` **if the target code looks defensive** (null checks, retry logic, timeout handling, rate limiting, feature flags, egress guards, OOM handlers)
-4. The code anchor from Step 2 (file paths, symbols, commit hashes, PR numbers, ticket IDs)
+4. The code anchor from Step 2 (file paths, symbols, change ids, PR numbers, ticket IDs)
 5. The user's original question
 
 ### Investigator roster. One per available evidence category
@@ -95,7 +95,7 @@ Spawn one investigator per category that has a matching MCP. Each owns exactly o
 
 Each entry names the category and the kind of "why" it uniquely surfaces. Use it to know what to expect back, how to name a gap when a category returns empty, and (only in the rare provably-irrelevant case) to justify a skip.
 
-1. **Source control investigator**. Git history, `gh` for PRs, code comments, tests. Always spawn. The only guaranteed source. Best at surfacing *implementation-time rationale captured during review*.
+1. **Source control investigator**. jj history, `gh` for PRs, code comments, tests. Always spawn. The only guaranteed source. Best at surfacing *implementation-time rationale captured during review*.
 
 2. **Issue / ticket tracker investigator** (e.g. Linear, Jira, GitHub Issues, Plane, Shortcut MCP). Best at surfacing *the product or business forcing function*. Strongest when the why is external to engineering.
 
@@ -116,7 +116,7 @@ Only skip with an **explicit, written justification** that goes in the final "So
 - **No MCP is available for that category** in this environment. Flag this as a gap, not a choice. Example: "Real-time team chat skipped. No matching MCP available, so the conversational record was not searchable."
 - **The source is provably irrelevant**, not just "probably irrelevant." A high bar. Example: "Error / exception tracking skipped. Target is a build-time script with no runtime code path."
 
-If your scope assessment suggests a single-commit trivial target where the PR description already contains the complete answer, you may answer inline **only after** confirming all seven available category searches would be redundant. Say so explicitly. This should be rare.
+If your scope assessment suggests a single-change trivial target where the PR description already contains the complete answer, you may answer inline **only after** confirming all seven available category searches would be redundant. Say so explicitly. This should be rare.
 
 ## Step 4. Synthesize
 
@@ -128,7 +128,7 @@ Spawn one synthesizer subagent:
 
 The synthesizer gets:
 1. The investigator findings, including any null results and any categories skipped with justification
-2. The code anchor from Step 2 (file paths, symbols, commit hashes, PR numbers, ticket IDs)
+2. The code anchor from Step 2 (file paths, symbols, change ids, PR numbers, ticket IDs)
 3. The user's original question
 4. The epistemics framework from `references/epistemics.md`
 5. The synthesizer prompt template from `references/synthesizer-prompt.md`
@@ -145,7 +145,7 @@ After the Sources Consulted block, if the user's `why` question is a precursor t
 
 ## Common Failure Modes to Avoid
 
-- **Recency bias**. Assuming the most recent commit is authoritative. The current shape is often the accretion of many earlier decisions. Trace back.
+- **Recency bias**. Assuming the most recent change is authoritative. The current shape is often the accretion of many earlier decisions. Trace back.
 
 ## Reference Files
 

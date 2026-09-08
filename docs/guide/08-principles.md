@@ -18,10 +18,10 @@ Say it claims success because the build passed:
 apply prove it works. run the real import flow and show me the written records.
 ```
 
-Say two parallel attempts are about to write to the same branch:
+Say two parallel attempts are about to write into the same working copy:
 
 ```text
-separate before serializing shared state. give each attempt its own worktree, no locks.
+separate before serializing shared state. give each attempt its own scratch directory, no locks.
 ```
 
 Each phrase lands because the rule behind it is specific. The agent still has to say, in its reply, which decision the rule changed. A principle citation with no decision behind it is the tell that it name-dropped instead of applying.

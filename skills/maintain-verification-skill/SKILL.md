@@ -12,7 +12,7 @@ A feature map rots the moment the app changes. This skill is the upkeep loop for
 
 Pick one, and say which:
 
-- **clean** — every feature got source and live coverage; nothing worth shipping. No branch, no PR.
+- **clean** — every feature got source and live coverage; nothing worth shipping. No change, no PR.
 - **changed** — one PR ships proven doc, harness, or map corrections.
 - **blocked** — coverage could not finish or a proven fix could not ship safely. Say exactly what blocked it.
 

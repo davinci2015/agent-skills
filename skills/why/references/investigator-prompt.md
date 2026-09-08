@@ -29,12 +29,12 @@ Work like a careful, cautious, precise investigator. Don't produce a narrative. 
 
 **Key symbols:** {SYMBOLS}
 
-**Initial commits touching this code (most recent first):**
+**Initial changes touching this code (most recent first):**
 {COMMIT_LIST}
 
-**PR numbers extracted from commit messages:** {PR_NUMBERS}
+**PR numbers extracted from change descriptions:** {PR_NUMBERS}
 
-**Ticket IDs mentioned in commits or PR bodies (if any):** {TICKET_IDS}
+**Ticket IDs mentioned in changes or PR bodies (if any):** {TICKET_IDS}
 
 ## Your Assigned Source
 
@@ -48,8 +48,8 @@ Gather **evidence**. Don't answer the question directly. The synthesizer weighs 
 
 1. **Cast a wide net first.** Start broad so you don't miss related context, then narrow in on specific items.
 2. **Read the whole thing.** Read any PR, ticket, doc, or thread fully, not just the title or summary. The key evidence is often buried in a comment, a subtask, or a follow-up.
-3. **Follow links within your assigned source.** If a PR references another PR or commit, pull it. If a ticket links a parent or sibling, pull it. If a doc links another doc, pull it. Stay inside your assigned source. When you spot a cross-source reference, do NOT chase it yourself. Record it under "Additional Leads" so the investigator assigned to that source can pick it up. The one-investigator-per-category design depends on this. Chasing cross-source links duplicates work and confuses scope.
-4. **Capture quotes verbatim** with their location (PR number, ticket ID, URL, commit hash, file:line). The synthesizer needs to cite this precisely.
+3. **Follow links within your assigned source.** If a PR references another PR or change, pull it. If a ticket links a parent or sibling, pull it. If a doc links another doc, pull it. Stay inside your assigned source. When you spot a cross-source reference, do NOT chase it yourself. Record it under "Additional Leads" so the investigator assigned to that source can pick it up. The one-investigator-per-category design depends on this. Chasing cross-source links duplicates work and confuses scope.
+4. **Capture quotes verbatim** with their location (PR number, ticket ID, URL, change id, file:line). The synthesizer needs to cite this precisely.
 5. **Note absences.** If you searched for something and came up empty, that's also a finding. Record what you searched for and what you didn't find.
 6. **Watch for contradictions.** If two items in your source disagree, record both. Don't suppress the inconvenient one.
 
@@ -57,7 +57,7 @@ Don't synthesize or form a final opinion on "the why." Collect the raw material 
 
 ## Epistemic Discipline
 
-- **Don't confuse mechanics with motivation.** A commit changing `limit = 50` to `limit = 100` shows the change, not necessarily why. Look for the explanation in the commit message, PR description, linked ticket, or review comments.
+- **Don't confuse mechanics with motivation.** A change from `limit = 50` to `limit = 100` shows the edit, not necessarily why. Look for the explanation in the description, PR description, linked ticket, or review comments.
 - **Don't infer intent from code style.** "The author chose a functional approach" is an observation about code, not evidence of intent. Claim intent only when the author stated it.
 - **Preserve uncertainty.** If the evidence is ambiguous, say so. If one reading is more plausible but not certain, say that. Don't collapse ambiguity to look decisive.
 - **No silent substitutions.** If the question is about feature X and you only find evidence about feature Y, don't present Y's evidence as if it answers X.
@@ -75,7 +75,7 @@ The queries you ran, the items you opened, the places you looked. Be specific. T
 ### Direct Evidence Found
 For each piece that explicitly addresses the question:
 - **What it says**: verbatim quote or accurate paraphrase
-- **Where it's from**: PR #123, ticket ID, doc URL, chat permalink, commit hash, or file:line
+- **Where it's from**: PR #123, ticket ID, doc URL, chat permalink, change id, or file:line
 - **Author and date** (if available)
 - **Relevance**: one sentence on how it bears on the question
 

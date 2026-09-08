@@ -24,7 +24,7 @@ Code and features:
 4. For integrations, test the full communication path end-to-end
 
 Delegation: trust artifacts, not self-reports.
-When verifying delegated work, inspect the actual output artifact (git diff, file contents, runtime behavior), not the delegate's summary.
+When verifying delegated work, inspect the actual output artifact (`jj diff`, file contents, runtime behavior), not the delegate's summary.
 
 ## Script the check when you can
 

@@ -42,7 +42,7 @@ One special case has its own generator. A skill that must drive your app and pro
 
 ## Write docs to a standard with `/technical-writing`
 
-Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions, and commit messages:
+Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions, and change descriptions:
 
 ```text
 /technical-writing review the readme changes
