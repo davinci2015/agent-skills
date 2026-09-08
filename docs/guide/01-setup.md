@@ -1,42 +1,30 @@
 # Set up pstack
 
-In this page you install the plugin, pick which models pstack uses, and run your first task. Setup is one command plus a short conversation.
+In this page you install the skills, optionally name the models pstack uses, and run your first task. Setup is one command.
 
-## Install the plugin
+## Install the skills
 
-In a Cursor chat, run:
+Clone this repository and run the installer from its root:
 
-```text
-/add-plugin pstack
+```bash
+bin/pstack-install
 ```
 
-Cursor confirms the plugin is installed.
+It copies every skill under `skills/` into your agent's skill directory (`~/.claude/skills` and `~/.cursor/skills` by default, or one of them with `--agent claude` or `--agent cursor`). It refuses to overwrite a skill that already exists unless you pass `--force`, and it never touches a skill it did not ship. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any command. Re-run the installer with `--force` after pulling a new version.
 
-## Pick your models
+## Name your models, or don't
 
-Run:
+Every helper pstack spawns is chosen by role: your fastest model for mechanical edits, your strongest for prose, judgment, and hard code, and panels of reviewers for the review skills. With no configuration, each role runs on the model you are already using.
 
-```text
-/setup-pstack
-```
+To change that, copy [`models.example.md`](../../skills/poteto-mode/references/models.example.md) to `~/.config/pstack/models.md` and edit the roles you care about. Each line is a role and a comma-separated list of model names as your agent tool spells them. A skill uses the first name it can spawn, so one file serves every tool. Panel roles run one helper per entry, so the list length sets the panel size. The word `inherit`, or a missing line, means "run on my own model".
 
-[`/setup-pstack`](../../skills/setup-pstack/SKILL.md) detects the models you have access to, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes `~/.cursor/rules/pstack-models.mdc`, a small rule every pstack skill reads.
+## Prove app behavior, or don't yet
 
-You only override what you care about. A role with no line in the rule keeps the skill's default. To restore a default later, delete that role's line, or just run `/setup-pstack` again.
-
-You might be wondering what happens if you use Auto. Set a role to `inherit-parent` or `auto` and pstack omits the subagent `model` field, so the subagent inherits your parent chat model. Both values mean the same thing, and neither is a model slug. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/swarm` worker unless a race names a model for each arm.
-
-## Accept the verification offer, or don't
-
-At the end of setup, `/setup-pstack` looks for a way to prove app behavior in your project, either a `verify-*` skill or an existing harness. If it finds neither, it offers once to generate one with [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md).
-
-Say yes and it writes `.cursor/skills/verify-<app>/`, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. Say no and setup moves on. You can run `/create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers when it earns its place.
-
-After setup, start a new chat. The model rule applies to new sessions.
+pstack verifies by driving the real surface. If your project has no way to do that, [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) writes a project-local `verify-<app>` skill that teaches agents to use your app the way a user does, and proves it works once before handing it over. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers when it earns its place.
 
 ## Run your first task
 
-Pick something real but small, and describe it the way you'd describe it to a colleague:
+Start a new session so the installed skills load. Pick something real but small, and describe it the way you'd describe it to a colleague:
 
 ```text
 /poteto-mode add a --json flag to this command. text output stays byte-identical. verify both.

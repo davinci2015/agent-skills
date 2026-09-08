@@ -15,7 +15,7 @@ The deliverable is a synthesized verdict. Do NOT auto-apply changes.
 Identify what to review from context:
 
 - If the user points at specific files or a diff, use that
-- For the whole series of changes, run `jj diff --from trunk() --to @` (or from the appropriate base) for the full changeset
+- For the whole series of changes, run `jj diff --from 'trunk()' --to @` (or from the appropriate base) for the full changeset
 - If the user's message references recent work, gather the relevant files
 
 Package the diff (or file contents) plus any surrounding context files the reviewers need to understand the code.
@@ -33,7 +33,7 @@ Write one clear paragraph. If you're unsure about the intent, ask the user befor
 
 ## Step 3, Spawn Reviewers
 
-Launch all reviewers in a single message using the Task tool. Use the `interrogate reviewers` list from `~/.cursor/rules/pstack-models.mdc` when present, one reviewer per entry, extending or shrinking the Reviewer A/B/C/D labels below to the configured entry count. Otherwise use the table defaults.
+Launch all reviewers in a single message. Use the `interrogate reviewers` list from `~/.config/pstack/models.md` when present, one reviewer per entry, extending or shrinking the Reviewer A/B/C/D labels below to the configured entry count. Otherwise use the table defaults.
 
 | Subagent | Default model |
 |----------|---------------|
@@ -47,7 +47,7 @@ For each reviewer:
 - `model`: the configured `interrogate reviewers` entry, or the table default with no configured line
 - `readonly`: `true`
 
-If a model slug is rejected as unresolvable when you try to spawn the subagent, check the valid slugs in the Task tool's error message, pick the closest equivalent (prefer the highest-reasoning tier of the same family), spawn with the valid slug, and open a separate PR to update the configured value or default table. Do not block the review on the slug issue. If the configured value is `inherit-parent` or `auto`, omit `model` instead. Never treat those aliases as broken slugs or enter this fallback for them.
+If a model name is rejected when you spawn, take the next name in that role's list, then fall back to your strongest model. Do not block the review on it. A role set to `inherit` runs on your own model.
 
 Read `references/reviewer-prompt.md` and fill in the template with:
 1. The stated intent

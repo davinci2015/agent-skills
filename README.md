@@ -14,20 +14,24 @@ fork it. improve it. make it yours. PRs are welcome!
 
 ## install
 
+clone this repository, then copy the skills into your agent's skill directory:
+
 ```bash
-/add-plugin pstack
+bin/pstack-install
 ```
+
+it installs into `~/.claude/skills` and `~/.cursor/skills`, refuses to overwrite a skill that is already there unless you pass `--force`, and never touches skills it did not ship. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any of it.
 
 ## get started
 
 two steps:
 
-1. run [`/setup-pstack`](./skills/setup-pstack/SKILL.md) and choose which models you want.
+1. optionally copy [`models.example.md`](./skills/poteto-mode/references/models.example.md) to `~/.config/pstack/models.md` and name the models you want per role.
 2. use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
 
 new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs.
 
-that's it. the other skills are situational; the mode skill uses them for you as needed. out of the box the mode splits work by model strength: precisely-specified code, prose, and judgment go to fable 5.1, while fast mechanical code goes to grok. the default panel is fable 5.1 / sol / grok / opus 5. [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
+that's it. the other skills are situational; the mode skill uses them for you as needed. out of the box the mode splits work by model strength: precisely-specified code, prose, and judgment go to your strongest model, while fast mechanical code goes to your fastest. `~/.config/pstack/models.md` changes any of it.
 
 ## usage
 
@@ -118,8 +122,6 @@ the full rules and playbooks live in [`skills/poteto-mode/SKILL.md`](./skills/po
 | [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
 | [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want several different models to try to break it, including a strict code-quality lens. |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
-| [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
-| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | you want to pick which models pstack uses per role. detects your models and writes a config rule. |
 | [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
 | [`/teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
 | [`/tdd`](./skills/tdd/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
@@ -182,13 +184,11 @@ automate-me:       /automate-me
 
 </details>
 
-## the `poteto-agent` and Comment Sicko subagents
+## helpers and Comment Sicko
 
-pstack also ships a subagent that runs my style end to end. spawn it from a parent agent via [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md). it reads `poteto-mode` in full, including its inline principles index, before doing any work. substituting `generalPurpose` skips that read and drifts.
+pstack does not ship agent definitions. every helper a playbook spawns opens with the instruction in the mode skill's Subagents section, which makes it read [`poteto-mode`](./skills/poteto-mode/SKILL.md) in full, including its inline principles index, before doing any work. a helper that skips that read drifts.
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) and [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) route through the same wrapper.
-
-pstack also ships [Comment Sicko](./skills/no-comments/references/comment-sicko.md), a read-only comment reviewer available as `subagent_type: "Comment Sicko"`. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
+[Comment Sicko](./skills/no-comments/references/comment-sicko.md) is a read-only comment reviewer shipped as a prompt file. [`/no-comments`](./skills/no-comments/SKILL.md) spawns it with that file as its instructions.
 
 ## principles
 
@@ -245,7 +245,7 @@ cursor already has a great plan mode which works great with pstack. but personal
 
 type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through pstack underneath. you keep pstack as the base and end up with your own routing skill alongside `poteto-mode`.
 
-models are configurable too. type [`/setup-pstack`](./skills/setup-pstack/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
+models are configurable too. copy [`models.example.md`](./skills/poteto-mode/references/models.example.md) to `~/.config/pstack/models.md` and edit the roles you care about (code, judgment, the review panels). every skill reads it and falls back to your own model when a role is absent, so you override only what you want.
 
 ## automations
 

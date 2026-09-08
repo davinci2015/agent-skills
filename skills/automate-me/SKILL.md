@@ -80,7 +80,7 @@ Show the draft to the user and take feedback. Expect multiple iterations. Cut ru
 
 ### 6. Land it
 
-Work in the workspace you were started in, on a change off trunk(). Describe it and open a PR. Never move the trunk bookmark yourself.
+Work in the workspace you were started in, on a change off `trunk()`. Describe it and open a PR. Never move the trunk bookmark yourself.
 
 ## Guardrails
 

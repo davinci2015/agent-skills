@@ -28,7 +28,7 @@ ts	phase	decision	why	evidence	result
 2026-05-24T09:02:00Z	frame	counted the work first, about 100 components and roughly 75 hours	wanted to know the size before starting a long run	change kqxvnpmt	found 5 things to sort out before starting
 2026-05-24T09:40:00Z	harness	took screenshots of the old version before changing anything	so we can compare old against new and catch any visual change	scripts/snapshot.sh, baseline/	saved 120 reference screenshots
 2026-05-24T11:15:00Z	widget	moved the widget styles over without changing how it looks	keep the change small and the result identical	change tqxmsuwo, pixel-diff 0	looks identical, tests pass
-2026-05-24T12:30:00Z	widget	threw out a helper's work because its screenshots were blank	checked the real files instead of trusting its summary	workspace reset	reverted, tightened the instructions for next time
+2026-05-24T12:30:00Z	widget	threw out a helper's work because its screenshots were blank	checked the real files instead of trusting its summary	jj abandon	reverted, tightened the instructions for next time
 ```
 
 ## Logging a row
@@ -41,7 +41,7 @@ Log decision points and checkpoints, not every action: a fork chosen, a unit com
 
 ## Where it lives
 
-By default the log is a working artifact, not part of any change. Keep it at `decisions.tsv` in the work dir, or `.audit/<task-slug>.tsv` when several efforts run at once, and cover it with a `.gitignore` rule before you create it. jj tracks every new file otherwise, and an unignored trail lands in your change.
+By default the log is a working artifact, not part of any change. Keep it outside the repository, at `~/.config/pstack/trails/<repo>/<task-slug>.tsv` or in your scratch directory, and name the path in your first reply. jj tracks every new file inside the repository, so a trail written there lands in your change, and adding an ignore rule for it lands too.
 
 Commit it only when the work is ambitious enough that a reviewer needs the trail to trust the result.
 
