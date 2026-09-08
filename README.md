@@ -17,10 +17,10 @@ fork it. improve it. make it yours. PRs are welcome!
 clone this repository, then copy the skills into your agent's skill directory:
 
 ```bash
-bin/pstack-install
+bin/pstack-install install
 ```
 
-it installs into `~/.claude/skills` and `~/.cursor/skills`, refuses to overwrite a skill that is already there unless you pass `--force`, and never touches skills it did not ship. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any of it.
+it installs into `~/.claude/skills` and `~/.cursor/skills`, refuses to overwrite a skill that is already there unless you pass `--force`, and only touches the skill names present in this checkout; `--force` also replaces a same-named custom skill. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any of it.
 
 ## get started
 

@@ -7,10 +7,10 @@ In this page you install the skills, optionally name the models pstack uses, and
 Clone this repository and run the installer from its root:
 
 ```bash
-bin/pstack-install
+bin/pstack-install install
 ```
 
-It copies every skill under `skills/` into your agent's skill directory (`~/.claude/skills` and `~/.cursor/skills` by default, or one of them with `--agent claude` or `--agent cursor`). It refuses to overwrite a skill that already exists unless you pass `--force`, and it never touches a skill it did not ship. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any command. Re-run the installer with `--force` after pulling a new version.
+It copies every skill under `skills/` into your agent's skill directory (`~/.claude/skills` and `~/.cursor/skills` by default, or one of them with `--agent claude` or `--agent cursor`). It refuses to overwrite a skill that already exists unless you pass `--force`, and it only touches skill names present in this checkout; `--force` also replaces a same-named custom skill. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any command. Re-run the installer with `--force` after pulling a new version.
 
 ## Name your models, or don't
 

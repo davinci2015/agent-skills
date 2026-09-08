@@ -2,7 +2,7 @@
 
 Invoked at the end of every other playbook.
 
-**Workspace.** Work in the workspace you were started in, on a change off `trunk()`, per the **jj** skill. Never create, forget, or delete a workspace, and never touch another one (`<name>@` in `jj log`). Subagents share your working copy, so serialize code-writing helpers or hand each a scratch directory outside the repository. Unrelated dirty work is just another change, so `jj new trunk()` and keep going. Snarled state: `jj new trunk()` and redo minimally. The old changes stay reachable in `jj log` and `jj op log`.
+**Workspace.** Work in the workspace you were started in, on a change off `trunk()`, per the **jj** skill. Never create, forget, or delete a workspace, and never touch another one (`<name>@` in `jj log`). Subagents share your working copy, so serialize code-writing helpers or hand each a scratch directory outside the repository. Unrelated dirty work is just another change, so `jj new 'trunk()'` and keep going. Snarled state: `jj new 'trunk()'` and redo minimally. The old changes stay reachable in `jj log` and `jj op log`.
 
 **Changes.** Describe and `jj new` liberally. Before opening PRs, shape history into small ordered changes with `jj split` and `jj squash`. Each change is a future PR: landable, ordered to tell the story. `jj squash --into` the change a fix belongs to. New change when separable. Never rewrite a change already pushed on a bookmark someone else reviews or builds on. Fix forward instead: `jj new <bookmark>`, edit, `jj describe`, `jj bookmark move <bookmark> --to @`, `jj git push --bookmark <bookmark>`.
 
@@ -22,7 +22,7 @@ Use these sections in order. Drop a section when it has nothing to say.
 
 After these sections, attach videos or screenshots when they prove a claim. Do not paste commit ids, swarm or arena lane recitals, lever-correction essays, file-by-file checklists, or "CLEAN" verdicts. Put these details in a linked artifact. Do not use `## Summary` or `## Test plan` boilerplate. A commit body does not restate its subject.
 
-**Forge.** GitHub through `gh`. A PR is a pushed bookmark: `jj bookmark create <name> -r <change>`, `jj git push --bookmark <name>`, then `gh pr create --head <name> --base <base>`. Never let `gh` infer the branch, since jj leaves git HEAD detached: `--head` on create, a PR number on every other `gh pr` call. In a workspace without a `.git` directory add `--repo <owner>/<repo>` (from `jj git remote list`) too.
+**Forge.** GitHub through `gh`. A PR is a pushed bookmark: `jj bookmark create <name> -r <change>`, `jj git push --bookmark <name>`, then `gh pr create --head <name> --base <base>`. Never let `gh` infer the branch, since jj leaves git HEAD detached: `--head` on create, an explicit PR number on commands that target one PR. In a workspace without a `.git` directory add `--repo <owner>/<repo>` (from `jj git remote list`) too.
 
 **Size and stacks.** Prefer five narrow PRs to one large PR. A stack is a chain of changes with a bookmark at each PR boundary. The root PR targets trunk. Each child sits on its parent's exact tip and its PR targets the parent bookmark: `gh pr create --head <child> --base <parent>`. Retarget an existing child with `gh pr edit <pr> --base <parent>`. Start from trunk only for independent work. Before substantial stack work, `jj git fetch` and `jj rebase -s <root change> -d 'trunk()'`, then push the stack's bookmarks with `jj git push -r 'trunk()..<tip bookmark>'`, never `--all`. Change ids survive the rebase, commit ids do not.
 
