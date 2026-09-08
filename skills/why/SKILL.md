@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Why
 
+Read [execution guidance](../poteto-mode/references/execution.md) for skill paths, model roles, helper access, and unavailable capabilities.
+
 Investigate the motivation and intent behind code.
 
 Companion to the `how` skill. `how` answers what the code does and how it works. `why` answers what forces led to its shape.
@@ -59,7 +61,7 @@ Capture this as seed context (file paths, symbols, change ids, PR numbers, linke
 
 ### Discovery
 
-Before spawning investigators, list the available MCPs from the Cursor environment. Use the available-tools map when present. Otherwise inspect the `mcps/` directory Cursor exposes for enabled MCP servers.
+Before spawning investigators, discover the connectors available in the current environment through its tool catalog or discovery interface. Do not assume a connector directory or access to an unlisted service.
 
 Map each available MCP to one evidence category:
 
@@ -77,10 +79,7 @@ Aim for a complete **coverage map**, not a minimal one. Document the null, don't
 
 Launch all matching investigators in a single message so they run concurrently. Don't ask one agent to cover multiple MCPs.
 
-Subagent config (each):
-- `subagent_type`: `generalPurpose`
-- `model`: your configured why-investigators model (default `grok-4.6-fast-xhigh`)
-- `readonly`: `false` (agent mode). **Do not use readonly/Ask mode.** It strips MCP access, which disables MCP-backed investigators entirely. Investigators still shouldn't write anything.
+Each investigator uses the `fastest` role and performs read-only research with access to its assigned evidence source. Do not choose a mode that removes the connector it needs.
 
 Each investigator gets:
 1. The base prompt from `references/investigator-prompt.md`
@@ -120,11 +119,7 @@ If your scope assessment suggests a single-change trivial target where the PR de
 
 ## Step 4. Synthesize
 
-Spawn one synthesizer subagent:
-
-- `subagent_type`: `generalPurpose`
-- `model`: your configured why-synthesizer model (default `claude-fable-5-1-thinking-max`)
-- `readonly`: `false` (agent mode). The synthesizer's quality check spot-verifies citations, which can require MCP access. Readonly/Ask mode strips MCPs and defeats that.
+Use one synthesizer with the `strongest` role. It performs read-only research and needs connector access to spot-check citations.
 
 The synthesizer gets:
 1. The investigator findings, including any null results and any categories skipped with justification

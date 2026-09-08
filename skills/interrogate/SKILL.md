@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Interrogate
 
+Read [execution guidance](../poteto-mode/references/execution.md) for skill paths, model roles, helper access, and unavailable capabilities.
+
 Spawn one reviewer per configured model to adversarially review code changes. Each model gets the same prompt and rubric. The adversarial signal comes from model diversity, not assigned personas.
 
 The deliverable is a synthesized verdict. Do NOT auto-apply changes.
@@ -33,21 +35,7 @@ Write one clear paragraph. If you're unsure about the intent, ask the user befor
 
 ## Step 3, Spawn Reviewers
 
-Launch all reviewers in a single message. Use the `interrogate reviewers` list from `~/.config/pstack/models.md` when present, one reviewer per entry, extending or shrinking the Reviewer A/B/C/D labels below to the configured entry count. Otherwise use the table defaults.
-
-| Subagent | Default model |
-|----------|---------------|
-| Reviewer A | `claude-fable-5-1-thinking-max` |
-| Reviewer B | `gpt-5.6-sol-max` |
-| Reviewer C | `grok-4.6-fast-xhigh` |
-| Reviewer D | `claude-opus-5-thinking-xhigh` |
-
-For each reviewer:
-- `subagent_type`: `generalPurpose`
-- `model`: the configured `interrogate reviewers` entry, or the table default with no configured line
-- `readonly`: `true`
-
-If a model name is rejected when you spawn, take the next name in that role's list, then fall back to your strongest model. Do not block the review on it. A role set to `inherit` runs on your own model.
+Run read-only reviewers concurrently using `interrogate reviewers` from `~/.config/pstack/models.md`. Label them A, B, C, and so on. Resolve entries, substitutions, and the four-reviewer default per `../poteto-mode/references/models.example.md`. Prefer different model families when available and report the actual models used; repeated current-model attempts do not establish cross-family agreement.
 
 Read `references/reviewer-prompt.md` and fill in the template with:
 1. The stated intent

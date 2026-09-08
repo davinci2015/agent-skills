@@ -1,15 +1,19 @@
 # pstack models
 
-Copy this file to `~/.config/pstack/models.md` and edit it. Every pstack skill that spawns a helper reads it.
+Optionally copy this file to `~/.config/pstack/models.md`. Replace `inherit` with model names accepted by your environment. No configuration is required.
 
-One line per role: the role name, a colon, then a comma-separated list of model names as your agent tool spells them. A skill uses the first name in the list that it can actually spawn, so you can list names for several tools on one line. Panel roles run one helper per entry, so the list length sets the panel size. The word `inherit` means run on your own model. A role with no line behaves as `inherit`.
+For a single-helper role (`fastest`, `strongest`, `swarm workers`), a comma-separated list gives alternatives in preference order. Use the first available name. Missing roles or exhausted alternatives use the current model. `inherit` means the current model; `swarm workers` can also refer to `fastest` or `strongest`.
+
+Panel roles (`arena runners`, `interrogate reviewers`) use one helper per entry, including repeated entries. An unavailable entry falls back to the current model and is reported as a substitution. With no panel line, use four current-model helpers, subject to available concurrency. A one-entry line requests one helper.
+
+`arena cross-judge pool` supplies one judge, not a panel. Prefer an available model from a different family than the author; otherwise take the first available entry, then the current model. Report when independent model families are unavailable.
 
 ```
-fastest: haiku, fast
-strongest: fable, opus, deep
-arena runners: fable, opus, sonnet, fable
-arena cross-judge pool: opus, fable
-interrogate reviewers: fable, opus, sonnet, fable
+fastest: inherit
+strongest: inherit
+arena runners: inherit, inherit, inherit, inherit
+arena cross-judge pool: inherit
+interrogate reviewers: inherit, inherit, inherit, inherit
 swarm workers: fastest
 ```
 
@@ -21,3 +25,5 @@ Roles:
 - `arena cross-judge pool` supplies the arena's one judge. The skill prefers a family different from the parent's.
 - `interrogate reviewers` staff the interrogate review panel.
 - `swarm workers` is the default swarm worker model. The value `fastest` or `strongest` refers to those roles.
+
+Architect uses the arena roles. How and why use fastest for investigators and strongest for synthesis. Reflect uses strongest for its three lenses and synthesis, preferring different available families for the lenses. Feature work chooses fastest or strongest by difficulty. A task's explicit model choices override this file.

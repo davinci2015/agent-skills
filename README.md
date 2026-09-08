@@ -1,16 +1,8 @@
-# pstack
+# pstack-generic
 
-i'm [poteto](https://x.com/poteto). i'm not a president or ceo, but i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.
+A personal adaptation of [poteto's pstack](https://github.com/cursor/plugins/tree/main/pstack), imported from upstream 0.15.0. It keeps the principles, playbooks, design exploration, review, and verification discipline as plain skills that can run across agent tools.
 
-there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first. 
-
-**pstack is my answer.** these are the same skills i use everyday to ship high quality code at Cursor. this turns cursor into a real engineering team. the goal is not to maximize loc, in fact it's the opposite. pstack helps you write less, but higher quality code.
-
-**pstack gives you fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can truly parallelize with confidence. start multiple agents up with `poteto-mode` and trust that they'll apply rigorous engineering principles to their work.
-
-**cursor gives you the best of all worlds.** every frontier model has its strengths and weaknesses. use any model with pstack. in fact, many of my skills use multi-model workflows to take advantage of each model's unique strengths.
-
-fork it. improve it. make it yours. PRs are welcome! 
+Start with a goal and a way to check it. Poteto-mode selects the playbook and supporting skills. Helpers use the tools and models available in the current environment. The workflows prefer jj when a `.jj` directory is present and respect the user's manually managed workspaces.
 
 ## install
 
@@ -31,7 +23,7 @@ two steps:
 
 new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs.
 
-that's it. the other skills are situational; the mode skill uses them for you as needed. out of the box the mode splits work by model strength: precisely-specified code, prose, and judgment go to your strongest model, while fast mechanical code goes to your fastest. `~/.config/pstack/models.md` changes any of it.
+that's it. the other skills are situational; the mode skill uses them for you as needed. the mode assigns model roles by the work: strongest for difficult code, prose, and judgment; fastest for exploration and mechanical edits. Without configuration, helpers inherit the current model. `~/.config/pstack/models.md` supplies your choices.
 
 ## usage
 
@@ -69,7 +61,7 @@ morning.
 | [authoring a skill](./skills/poteto-mode/playbooks/authoring-a-skill.md) | writing or editing a SKILL.md. |
 | [eval](./skills/poteto-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
 | [babysit](./skills/poteto-mode/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
-| [shipping](./skills/poteto-mode/playbooks/shipping.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
+| [shipping](./skills/poteto-mode/playbooks/shipping.md) | independently verify a green stack, then land the contiguous verified run bottom-up through GitHub. |
 | [autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
 | [orchestrate](./skills/poteto-mode/playbooks/orchestrate.md) | a standing project handed to one coordinator chat: multi-day, many stacked prs, fleets of subagents. |
 | [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr and root verification of each merge-ready head. |
@@ -93,7 +85,7 @@ the full rules and playbooks live in [`skills/poteto-mode/SKILL.md`](./skills/po
 
 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) is also a sticky mode: once entered it stays on across turns, applying itself when a playbook matches or the task needs rigor and staying out of the way otherwise. opt out any time by saying so.
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) works extremely well with cursor's `/loop` command. you can make cursor work for many hours without sacrificing rigor.
+For long runs, give poteto-mode a finish condition. It uses an available scheduler or watcher to continue; when future wakes are unavailable, it works within the current session and leaves a resume point. See [execution guidance](./skills/poteto-mode/references/execution.md).
 
 ## skills
 
@@ -225,23 +217,19 @@ twenty-three short skills, one principle each. `poteto-mode` indexes them inline
 
 </details>
 
-## not shipped here
+## available capabilities
 
-a few things `poteto-mode` references but doesn't bundle:
+The skills use the current environment's file, command, helper, history, and automation tools. No companion plugin is required. If a capability is unavailable, the workflow records the missing evidence or independence rather than claiming success.
 
-- `/deslop` and the `deslop` skill ship in the `cursor-team-kit` plugin.
-- `control-cli` (for CLIs and TUIs) and `control-ui` (for browser, Electron, web) ship in `cursor-team-kit` too.
-- `/create-skill` is a cursor built-in. cursor also ships a built-in `/babysit`; inside `poteto-mode`, the [babysit playbook](./skills/poteto-mode/playbooks/babysit.md) supersedes it for pr-status requests.
+The bundled `check-plan.mjs` needs Node.js. The optional `orch` and `watch-pr` tools need Bun and their bundled dependencies. Orchestrate supports plain-file bookkeeping; its upstream automated frontier command remains unported from Git/Graphite. Babysit and Shipping have explicit `gh` fallbacks. Benny remains separate below.
 
-install `cursor-team-kit` alongside pstack if you want the full set.
+## planning
 
-## why are there no planning skills?
-
-cursor already has a great plan mode which works great with pstack. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/poteto-mode`](./skills/poteto-mode/SKILL.md) covers it, but it's not a default. 
+For a multi-phase plan, use the [planning playbook](./skills/poteto-mode/playbooks/multi-phase-plan.md). It produces a reviewable checklist with evidence for each PR. A small task with an obvious approach does not need that ceremony.
 
 ## make it yours
 
-`poteto-mode` is my style. you may not want exactly that.
+`poteto-mode` carries the upstream working style. Use it as a base and adapt the parts that matter to you.
 
 type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through pstack underneath. you keep pstack as the base and end up with your own routing skill alongside `poteto-mode`.
 
@@ -249,9 +237,7 @@ models are configurable too. copy [`models.example.md`](./skills/poteto-mode/ref
 
 ## automations
 
-pstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
-
-to set it up, point cursor at [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables pstack there for shared skills, and keeps user configuration outside the copied pack.
+The [Benny automation pack](./automations/benny/) is retained unchanged as an unported, Cursor-only reference. It triages Slack reports and reproduces bugs with UI evidence. The installer does not install it. Its original setup instructions remain in [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md).
 
 ## license
 

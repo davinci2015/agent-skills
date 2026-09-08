@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # No comments
 
+Read [execution guidance](../poteto-mode/references/execution.md) for skill paths, model roles, helper access, and unavailable capabilities.
+
 Spawn Comment Sicko. Act on accepted findings.
 
 Defer to Comment Sicko's fresh perspective.

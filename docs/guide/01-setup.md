@@ -10,13 +10,13 @@ Clone this repository and run the installer from its root:
 bin/pstack-install install
 ```
 
-It copies every skill under `skills/` into your agent's skill directory (`~/.claude/skills` and `~/.cursor/skills` by default, or one of them with `--agent claude` or `--agent cursor`). It refuses to overwrite a skill that already exists unless you pass `--force`, and it only touches skill names present in this checkout; `--force` also replaces a same-named custom skill. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any command. Re-run the installer with `--force` after pulling a new version.
+It copies every skill under `skills/` into your agent's skill directory (`~/.claude/skills` and `~/.cursor/skills` by default, or one of them with `--agent claude` or `--agent cursor`). It refuses to overwrite a skill that already exists unless you pass `--force`, and it only touches skill names present in this checkout; `--force` also replaces a same-named custom skill. `bin/pstack-install status` shows what is installed, `bin/pstack-install uninstall` removes only pstack's skills, and `--dry-run` previews any command. Re-run the installer with `--force` after pulling a new version. It only knows the skill names in the current checkout; a removed skill from an older installation must be removed separately. Codex installation is not included yet.
 
 ## Name your models, or don't
 
 Every helper pstack spawns is chosen by role: your fastest model for mechanical edits, your strongest for prose, judgment, and hard code, and panels of reviewers for the review skills. With no configuration, each role runs on the model you are already using.
 
-To change that, copy [`models.example.md`](../../skills/poteto-mode/references/models.example.md) to `~/.config/pstack/models.md` and edit the roles you care about. Each line is a role and a comma-separated list of model names as your agent tool spells them. A skill uses the first name it can spawn, so one file serves every tool. Panel roles run one helper per entry, so the list length sets the panel size. The word `inherit`, or a missing line, means "run on my own model".
+To change that, copy [`models.example.md`](../../skills/poteto-mode/references/models.example.md) to `~/.config/pstack/models.md` and edit the roles you care about. Single-helper roles use a comma-separated list of alternatives, taking the first available model. Panel roles run one helper per entry, with unavailable entries replaced by the current model and reported. Missing panels use four current-model attempts. `inherit` means the current model. The example file defines all roles and fallback rules.
 
 ## Prove app behavior, or don't yet
 
