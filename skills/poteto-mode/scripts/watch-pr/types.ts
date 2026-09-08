@@ -202,6 +202,11 @@ export type MergeBlocker =
     };
 export type QueryFailure =
   | {
+      readonly kind: "explicit-context-required";
+      readonly retryable: false;
+      readonly detail: string;
+    }
+  | {
       readonly kind: "json-parse";
       readonly retryable: true;
       readonly detail: string;

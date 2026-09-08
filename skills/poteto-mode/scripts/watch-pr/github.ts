@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type * as T from "./types.ts";
 import { nonEmpty, parsePrNumber } from "./types.ts";
 export const REVIEW_THREADS_QUERY =
@@ -450,12 +452,30 @@ function graphqlArgs(
   ];
 }
 
+function requireGitInference(): void {
+  let directory = process.cwd();
+  while (true) {
+    if (existsSync(join(directory, ".jj"))) {
+      throw new WatcherQueryError({
+        kind: "explicit-context-required",
+        retryable: false,
+        detail: "In a jj checkout, pass --owner <owner> --repo <name> and --pr <number> (or --queued-stack --stack-prs <numbers>); Git branch inference is unavailable.",
+      });
+    }
+    const parent = dirname(directory);
+    if (parent === directory) return;
+    directory = parent;
+  }
+}
+
 export class GhGitHubReader implements T.GitHubReader {
   async originRepo(): Promise<T.Repository | null> {
+    requireGitInference();
     const result = await run(["git", "remote", "get-url", "origin"]);
     return result.code === 0 ? parseRemote(result.stdout) : null;
   }
   async currentPr(pr: T.PrNumber | null): Promise<T.PrContext> {
+    requireGitInference();
     const argv: [string, ...string[]] = ["gh", "pr", "view"];
     if (pr !== null) argv.push(String(pr));
     argv.push("--json", "number,url");

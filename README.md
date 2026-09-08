@@ -31,7 +31,7 @@ use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task. it r
 
 ### just use [`/poteto-mode`](./skills/poteto-mode/SKILL.md)
 
-this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-two playbooks:
+this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-one playbooks:
 
 ```
 /poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro
@@ -44,7 +44,7 @@ morning.
 ```
 
 <details>
-<summary>the twenty-two playbooks</summary>
+<summary>the twenty-one playbooks</summary>
 
 | playbook | for |
 |---|---|
@@ -63,7 +63,6 @@ morning.
 | [babysit](./skills/poteto-mode/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
 | [shipping](./skills/poteto-mode/playbooks/shipping.md) | independently verify a green stack, then land the contiguous verified run bottom-up through GitHub. |
 | [autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
-| [orchestrate](./skills/poteto-mode/playbooks/orchestrate.md) | a standing project handed to one coordinator chat: multi-day, many stacked prs, fleets of subagents. |
 | [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr and root verification of each merge-ready head. |
 | [autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | build and verify one linear stack of PRs for the operator to review and land. |
 | [session pickup](./skills/poteto-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
@@ -221,7 +220,7 @@ twenty-three short skills, one principle each. `poteto-mode` indexes them inline
 
 The skills use the current environment's file, command, helper, history, and automation tools. No companion plugin is required. If a capability is unavailable, the workflow records the missing evidence or independence rather than claiming success.
 
-The bundled `check-plan.mjs` needs Node.js. The optional `orch` and `watch-pr` tools need Bun and their bundled dependencies. Orchestrate supports plain-file bookkeeping; its upstream automated frontier command remains unported from Git/Graphite. Babysit and Shipping have explicit `gh` fallbacks. Benny remains separate below.
+The bundled tools run on Node.js 24 or newer. `check-plan.mjs` needs no packages. The optional `watch-pr` helper also needs `gh` and its npm dependencies: run `npm ci --omit=dev --prefix <poteto-mode>/scripts`, then `node <poteto-mode>/scripts/watch-pr/watch-pr --help`. Replace `<poteto-mode>` with the absolute installed skill directory. Babysit and Shipping also work directly with `gh`. Benny remains separate below.
 
 ## planning
 
