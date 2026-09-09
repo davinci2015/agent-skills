@@ -1,19 +1,20 @@
-# pstack-generic
+# agent-skills
 
-A personal adaptation of [poteto's pstack](https://github.com/cursor/plugins/tree/main/pstack), imported from upstream 0.15.0. It keeps the principles, playbooks, design exploration, review, and verification discipline as plain skills that can run across agent tools.
+A personal collection of agent skills, curated here and installed with [Vercel's Skills CLI](https://github.com/vercel-labs/skills). The current collection is adapted from [poteto's pstack](https://github.com/cursor/plugins/tree/main/pstack), imported from upstream 0.15.0. It keeps the principles, playbooks, design exploration, review, and verification discipline as plain skills that can run across agent tools.
 
 Start with a goal and a way to check it. Poteto-mode selects the playbook and supporting skills. Helpers use the tools and models available in the current environment. The workflows prefer jj when a `.jj` directory is present and respect the user's manually managed workspaces.
 
 ## install
 
-clone this repository, then install for Codex and Claude Code:
+This repository is the source of truth for the curated skills. Use [Vercel's Skills CLI](https://github.com/vercel-labs/skills) to install them; Node.js 22.20 or newer is required, with no Bun dependency. From this checkout:
 
 ```bash
-bin/pstack-install install --agent codex
-bin/pstack-install install --agent claude
+npx --yes skills@1.5.25 add ./skills --global --agent codex claude-code --skill '*' --copy
 ```
 
-Codex installs into `~/.agents/skills` (override with `PSTACK_CODEX_SKILLS_DIR`), Claude into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills`, and `--agent cursor` targets `~/.cursor/skills`. Omitting `--agent` targets all three. Existing skill directories are replaced only with `--force`, including any same-named custom skill. Only skill names present in this checkout are touched; obsolete names from an older installation need separate cleanup. `status` shows what is installed, `uninstall` removes the current pstack names, and `--dry-run` previews either operation or an installation. Unrelated skills are preserved. Copies exclude `node_modules`; install the optional watcher's npm dependencies separately as described below.
+The command installs all 46 skills as copies for Codex and Claude Code. It uses `./skills` so the separate Benny reference is excluded. Edit the repository, then rerun the command to refresh installed copies. Existing same-named skills are replaced; review the CLI's overwrite summary. The pinned CLI version is the version checked with this collection.
+
+See [managing the collection](./docs/skill-management.md) for selective installation, removal, paths, and dependency considerations. Skill instructions and invocation settings are preserved during installation.
 
 ## get started
 

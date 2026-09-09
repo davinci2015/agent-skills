@@ -4,14 +4,13 @@ In this page you install the skills, optionally name the models pstack uses, and
 
 ## Install the skills
 
-Clone this repository and run the installer from its root:
+Clone this repository and run Vercel's Skills CLI from its root (Node.js 22.20 or newer; no Bun required):
 
 ```bash
-bin/pstack-install install --agent codex
-bin/pstack-install install --agent claude
+npx --yes skills@1.5.25 add ./skills --global --agent codex claude-code --skill '*' --copy
 ```
 
-It copies every skill under `skills/` into the selected agent's directory. Codex uses `~/.agents/skills` (override with `PSTACK_CODEX_SKILLS_DIR`), Claude uses `${CLAUDE_CONFIG_DIR:-~/.claude}/skills`, and Cursor uses `~/.cursor/skills`. Choose one with `--agent codex`, `--agent claude`, or `--agent cursor`; omitting the option targets all three. It refuses to overwrite a skill that already exists unless you pass `--force`, which also replaces a same-named custom skill. `status` shows what is installed, `uninstall` removes the current pstack names, and `--dry-run` previews any command. Use the same agent selection for those commands. Re-run the installer with `--force` after pulling a new version. It only knows the skill names in the current checkout; a removed skill from an older installation must be removed separately. Unrelated skills are preserved. Copies exclude `node_modules`; the optional `watch-pr` helper needs its npm dependencies installed separately.
+This installs the full collection as copies into `~/.agents/skills` for Codex and `${CLAUDE_CONFIG_DIR:-~/.claude}/skills` for Claude Code. Reinstall after editing or updating this checkout. Existing same-named skills are replaced, so review the overwrite summary. Optional watcher dependencies are installed separately. See [managing the collection](../skill-management.md) for selecting skills, listing installations, and removing them.
 
 ## Name your models, or don't
 
