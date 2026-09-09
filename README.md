@@ -1,8 +1,12 @@
 # agent-skills
 
-A personal collection of agent skills, curated here and installed with [Vercel's Skills CLI](https://github.com/vercel-labs/skills). The current collection is adapted from [poteto's pstack](https://github.com/cursor/plugins/tree/main/pstack), imported from upstream 0.15.0. It keeps the principles, playbooks, design exploration, review, and verification discipline as plain skills that can run across agent tools.
+A personal collection of agent skills, curated here and installed with [Vercel's Skills CLI](https://github.com/vercel-labs/skills). The pstack skills are adapted from [poteto's pstack](https://github.com/cursor/plugins/tree/main/pstack), imported from upstream 0.15.0. It keeps the principles, playbooks, design exploration, review, and verification discipline as plain skills that can run across agent tools.
 
 Start with a goal and a way to check it. Poteto-mode selects the playbook and supporting skills. Helpers use the tools and models available in the current environment. The workflows prefer jj when a `.jj` directory is present and respect the user's manually managed workspaces.
+
+## additional skills
+
+- [`i-have-adhd`](./skills/i-have-adhd/SKILL.md): action-first, easy-to-scan responses. Imported from [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd), with [license and source provenance](./skills/i-have-adhd/UPSTREAM.md). Explicit invocation only in Claude Code and Codex.
 
 ## install
 
@@ -12,7 +16,7 @@ This repository is the source of truth for the curated skills. Use [Vercel's Ski
 npx --yes skills@1.5.25 add ./skills --global --agent codex claude-code --skill '*' --copy
 ```
 
-The command installs all 46 skills as copies for Codex and Claude Code. It uses `./skills` so the separate Benny reference is excluded. Edit the repository, then rerun the command to refresh installed copies. Existing same-named skills are replaced; review the CLI's overwrite summary. The pinned CLI version is the version checked with this collection.
+The command installs every skill in this collection as a copy for Codex and Claude Code. It uses `./skills` so the separate Benny reference is excluded. Edit the repository, then rerun the command to refresh installed copies. Existing same-named skills are replaced; review the CLI's overwrite summary. The pinned CLI version is the version checked with this collection.
 
 See [managing the collection](./docs/skill-management.md) for selective installation, removal, paths, and dependency considerations. Skill instructions and invocation settings are preserved during installation.
 
