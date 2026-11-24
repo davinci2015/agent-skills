@@ -7,7 +7,7 @@ Start with a goal and a way to check it. Poteto-mode selects the playbook and su
 ## additional skills
 
 - [`asd-ste100`](./skills/asd-ste100/SKILL.md): rewrite the previous response in ASD-STE100 Simplified Technical English. One-shot, explicit invocation only in Claude Code and Codex.
-- [`guided-review`](./skills/guided-review/SKILL.md): write a guided review into each jj change's description, check it against the diff, and render the changes as one page. The script needs no packages; `npm ci` in its `scripts` folder adds code colouring.
+- [`guided-review`](./skills/guided-review/SKILL.md): write review notes into each jj change's description, check them against the diff, and render the changes as one pull-request-style page. The script needs no packages; `npm ci` in its `scripts` folder adds code colouring.
 - [`i-have-adhd`](./skills/i-have-adhd/SKILL.md): action-first, easy-to-scan responses. Imported from [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd), with [license and source provenance](./skills/i-have-adhd/UPSTREAM.md). Explicit invocation only in Claude Code and Codex.
 
 ## install
