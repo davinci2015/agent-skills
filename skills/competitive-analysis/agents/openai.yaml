@@ -1,0 +1,4 @@
+interface:
+  display_name: "Competitive Analysis"
+  short_description: "Compare UX patterns across rival products"
+  default_prompt: "Use $competitive-analysis to compare how other products handle this."

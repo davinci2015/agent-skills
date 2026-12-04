@@ -8,6 +8,7 @@ Start with a goal and a way to check it. Poteto-mode selects the playbook and su
 
 - [`asd-ste100`](./skills/asd-ste100/SKILL.md): rewrite the previous response in ASD-STE100 Simplified Technical English. One-shot, explicit invocation only in Claude Code and Codex.
 - [`i-have-adhd`](./skills/i-have-adhd/SKILL.md): action-first, easy-to-scan responses. Imported from [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd), with [license and source provenance](./skills/i-have-adhd/UPSTREAM.md). Explicit invocation only in Claude Code and Codex.
+- [`competitive-analysis`](./skills/competitive-analysis/SKILL.md): compare UX patterns, features, strengths, and gaps across rival products. Imported from [Owl-Listener/designer-skills](https://github.com/Owl-Listener/designer-skills), with [license and source provenance](./skills/competitive-analysis/UPSTREAM.md).
 
 ## install
 
